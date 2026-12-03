@@ -1,0 +1,27 @@
+Origin: zipalign-termux
+Label: zipalign-termux
+Suite: termux
+Codename: termux
+Version: 1.0
+Architectures: aarch64 arm i686 x86_64
+Components: zipalign
+Description: zipalign packages for Termux on Android
+Date: Thu, 03 Dec 2026 08:16:57 UTC
+MD5Sum:
+ 5369ad3e6dc7da083e048e905ea79ccd             1038 zipalign/binary-aarch64/Packages
+ 04001434fd59d2dd119e51d8a69348c0              675 zipalign/binary-aarch64/Packages.gz
+ 963a79276a4f655f2bebdb93589aa2c5             1026 zipalign/binary-arm/Packages
+ c482b80e73b32e1c564ceb45ea854e76              670 zipalign/binary-arm/Packages.gz
+ 00115a7e710c7e141f76293d317d6702             1029 zipalign/binary-i686/Packages
+ 2971ff887f4f436d6c69c2e3d856de5f              667 zipalign/binary-i686/Packages.gz
+ 696eee31bba7a4cd8c38e8b100782663             1035 zipalign/binary-x86_64/Packages
+ 427172a6ee8b6a803f2ebed7cb4686ad              673 zipalign/binary-x86_64/Packages.gz
+SHA256:
+ 642463e688b221a89820d9ed10342fde250ea935c19aa417b1e4b3e0e29d4dd4             1038 zipalign/binary-aarch64/Packages
+ c09981c3d8206122192dfc9ba999f891194762bf7549073bda1a94556a788fa1              675 zipalign/binary-aarch64/Packages.gz
+ db315be06b354a1f15bf680cbd676e8e19f3cc7927a4a0f20d11a360d97591b4             1026 zipalign/binary-arm/Packages
+ 4bea0c09a724e8404d3c22bcf7c08f71f335e76672e5f3ba07504521f5a451b5              670 zipalign/binary-arm/Packages.gz
+ f20f5ef838e84b0c5a7342028a3a2dddcad01cf0ab0520dc2bee169ffe499886             1029 zipalign/binary-i686/Packages
+ e8e268f55b30db095a108b49a7bc47ff3c526808aed1b8effed581c42f4f1f23              667 zipalign/binary-i686/Packages.gz
+ 37bb8b0bf6d9a4f571a90a62aff370858743415df69a52a25314f7eb453a698f             1035 zipalign/binary-x86_64/Packages
+ 423b44fa4b7da95468d7aff87d948935dcc33f178786f6b2ee83a2c5f170e77b              673 zipalign/binary-x86_64/Packages.gz
