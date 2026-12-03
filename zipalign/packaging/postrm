@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs after the package files are removed. Cleans up empty directories.
+set -e
+
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+
+rmdir "$PREFIX/opt/zipalign/bin" 2>/dev/null || true
+rmdir "$PREFIX/opt/zipalign" 2>/dev/null || true
+
+exit 0
