@@ -61,15 +61,23 @@ curl -fsSL https://krishn-203.github.io/zipalign/install.sh | bash -s -- --repo-
 pkg install zipalign
 ```
 
-Output is three lines:
+Output is a block-letter banner, then three animated lines:
 
 ```
-  ▸ zipalign  · termux
+  █████ █████ ████   ███  █     █████  ████ █   █
+     ██   █   █  █  █   █ █       █   █     ██  █
+    ██    █   ████  █████ █       █   █  ██ █ █ █
+   ██     █   █     █   █ █       █   █   █ █  ██
+  █████ █████ █     █   █ █████ █████  ███  █   █
+  termux · android apk alignment · v1.0.0
 
   ✓ updating package lists
   ✓ installing zipalign
   ✓ zipalign ready
 ```
+
+No second command is needed — the installer adds the repository, runs
+`apt-get update` and installs the package in one go.
 
 ## Remove
 
@@ -245,7 +253,7 @@ without warranty; use at your own risk.
 | `zipalign` runs, aligns a test APK, `-c -v 4` verifies it | passed |
 | Four `.deb`, correct Package/Version/Architecture | passed |
 | `postinst` symlink, `aapt` coexistence, `prerm`, `postrm` | passed |
-| Real `apt-get update` + `install --simulate` | passed |
+| Real `apt-get update` + `apt-get download` (an actual 280 kB fetch) | passed, sha256 matches |
 | Installer refuses a tampered `Release` | passed — nothing installed |
 | `install.sh` auto-detects `/`, `/docs`, `/public` hosting | passed |
 | Website rendered at 1280 px and 390 px, zero external requests | passed |
