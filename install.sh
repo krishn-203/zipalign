@@ -2,7 +2,7 @@
 #
 #   zipalign · termux
 #
-#   bash install.sh              add the repository and install zipalign
+#   bash install.sh              install everything (default)
 #   bash install.sh --repo-only  only add the repository
 #
 #   The Release file is checked against a SHA-256 baked into this script, so a
@@ -13,7 +13,7 @@ set -eu
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 REPO_URL="https://krishn-203.github.io/zipalign/zipalign"
 FALLBACK_URL="https://krishn-203.github.io/zipalign/docs/zipalign"
-RELEASE_SHA256="b7e336e8460077edb9bef175cd058f240e56323e6a85ff900d16478250c5d76e"
+RELEASE_SHA256="684bc4936b14cbf00b05c770afc0c7c812c877a8583b127adab5a0b9c702998b"
 SUITE="termux"
 COMPONENT="zipalign"
 ARCH_LIST="aarch64 arm i686 x86_64"
@@ -22,24 +22,56 @@ LIST="$PREFIX/etc/apt/sources.list.d/zipalign.list"
 # ---- colours -------------------------------------------------------------
 if [ -t 1 ] && [ "${TERM:-dumb}" != "dumb" ]; then
     TTY=1
-    G=$'\033[38;5;46m'; R=$'\033[38;5;203m'; D=$'\033[38;5;28m'; X=$'\033[0m'
+    G=$'\033[38;5;46m'    # green
+    B=$'\033[1;38;5;46m'  # bold green
+    D=$'\033[38;5;28m'    # dim green
+    R=$'\033[38;5;203m'   # red
+    X=$'\033[0m'
 else
-    TTY=0; G=; R=; D=; X=
+    TTY=0; G=; B=; D=; R=; X=
 fi
 SPIN='|/-\'
 LOG="${TMPDIR:-/tmp}/zipalign-install.log"
 
 die() { printf '\n  %sx%s %s\n\n' "$R" "$X" "$*" >&2; exit 1; }
 
+# ---- banner --------------------------------------------------------------
+banner() {
+    if [ "$TTY" != 1 ]; then
+        printf '\n  zipalign · termux\n\n'
+        return 0
+    fi
+
+    local rows=(
+        "█████ █████ ████   ███  █     █████  ████ █   █"
+        "   ██   █   █  █  █   █ █       █   █     ██  █"
+        "  ██    █   ████  █████ █       █   █  ██ █ █ █"
+        " ██     █   █     █   █ █       █   █   █ █  ██"
+        "█████ █████ █     █   █ █████ █████  ███  █   █"
+    )
+
+    printf '\n'
+    local row
+    for row in "${rows[@]}"; do
+        printf '  %s%s%s\n' "$B" "$row" "$X"
+        sleep 0.055
+    done
+
+    printf '  %stermux · android apk alignment · v1.0.0%s\n\n' "$D" "$X"
+}
+
+# one animated line per step; on failure print only the apt error lines
 spin() {
     local msg="$1" rc=0 i=0 pid
     shift
+
     if [ "$TTY" != 1 ]; then
         printf '  .. %s\n' "$msg"
         "$@" </dev/null >"$LOG" 2>&1 || rc=$?
         [ "$rc" -eq 0 ] || grep -E '^(E|Err):' "$LOG" | head -3 | sed 's/^/     /' >&2
         return "$rc"
     fi
+
     "$@" </dev/null >"$LOG" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2>/dev/null; do
@@ -48,6 +80,7 @@ spin() {
         sleep 0.09
     done
     wait "$pid" || rc=$?
+
     if [ "$rc" -eq 0 ]; then
         printf '\r  %s✓%s %s\033[K\n' "$G" "$X" "$msg"
     else
@@ -57,8 +90,9 @@ spin() {
     return "$rc"
 }
 
-printf '\n  %s▸%s zipalign  %s· termux%s\n\n' "$G" "$X" "$D" "$X"
+banner
 
+# ---- checks --------------------------------------------------------------
 [ -d "$PREFIX" ] || die "PREFIX ($PREFIX) not found - run this inside Termux."
 command -v apt-get >/dev/null 2>&1 || die "apt-get not found - this script only runs inside Termux."
 command -v sha256sum >/dev/null 2>&1 || die "sha256sum not found - pkg install coreutils"
@@ -116,7 +150,9 @@ spin "installing zipalign" apt-get install -y zipalign \
 
 printf '\n'
 if command -v zipalign >/dev/null 2>&1; then
-    printf '  %s✓ zipalign ready%s\n  %s\n\n' "$G" "$X" "$(command -v zipalign)"
+    printf '  %s✓ zipalign ready%s\n' "$B" "$X"
+    printf '  %s\n\n' "$(command -v zipalign)"
+    printf '  %stry:%s  zipalign -c -v 4 your-app.apk\n\n' "$D" "$X"
 else
-    printf '  %s✓ installed%s — reopen Termux, then run: zipalign\n\n' "$G" "$X"
+    printf '  %s✓ installed%s — reopen Termux, then run: zipalign\n\n' "$B" "$X"
 fi
