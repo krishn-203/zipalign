@@ -69,21 +69,22 @@ for arch in $ARCHES; do
         bad "$arch: cannot fetch Packages"
         continue
     fi
-    deb_name="$(sed -n 's/^Filename: .*\///p' "$TMP/Packages-$arch" | head -1)"
+    # Use the Filename field verbatim - that is what apt requests.
+    deb_path="$(sed -n 's/^Filename: //p' "$TMP/Packages-$arch" | head -1)"
     want="$(sed -n 's/^SHA256: //p' "$TMP/Packages-$arch" | head -1)"
-    if [ -z "$deb_name" ] || [ -z "$want" ]; then
+    if [ -z "$deb_path" ] || [ -z "$want" ]; then
         bad "$arch: Packages has no Filename/SHA256"
         continue
     fi
-    if fetch "$repo/dists/$REPO_SUITE/$REPO_COMPONENT/binary-$arch/$deb_name" "$TMP/$arch.deb"; then
+    if fetch "$repo/$deb_path" "$TMP/$arch.deb"; then
         got="$(sha256sum "$TMP/$arch.deb" | cut -d' ' -f1)"
         if [ "$got" = "$want" ]; then
-            ok "$arch: $deb_name ($(stat -c%s "$TMP/$arch.deb") bytes, sha256 matches)"
+            ok "$arch: $deb_path ($(stat -c%s "$TMP/$arch.deb") bytes, sha256 matches)"
         else
             bad "$arch: downloaded .deb does not match the SHA256 in Packages"
         fi
     else
-        bad "$arch: cannot download $deb_name"
+        bad "$arch: cannot download $repo/$deb_path"
     fi
 done
 
