@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zipalign · Termux repo · by Hari Jadhav</title>
+<meta name="description" content="Prebuilt zipalign for Termux on Android. arm64-v8a, armeabi-v7a, x86 and x86_64. One command install, one command remove. Built by Hari Jadhav.">
+<meta name="theme-color" content="#000600">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000600'/%3E%3Cpath d='M9 10l7 6-7 6' stroke='%2300ff41' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 22h6' stroke='%2300ff41' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #000600;
+    --bg-2: #020c04;
+    --panel: rgba(3, 18, 7, .72);
+    --line: #0f2f14;
+    --line-2: #164a20;
+    --green: #00ff41;
+    --green-2: #7dffa0;
+    --dim: #00b32c;
+    --muted: #4f9c5e;
+    --text: #c8ffd0;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --r: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.7 var(--mono);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ---------- background layers ---------- */
+  #matrix {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: .38;
+    pointer-events: none;
+  }
+  .scanlines {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 255, 65, .045) 0px,
+      rgba(0, 255, 65, .045) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: screen;
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,255,65,.10), transparent 55%),
+                radial-gradient(ellipse at 50% 120%, rgba(0,255,65,.06), transparent 60%);
+  }
+
+  .wrap { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; padding: 0 20px 80px; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 0 12px;
+    font-size: 12.5px; color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .dots { display: inline-flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #123a1a; display: block; }
+  .dots i:nth-child(1) { background: #1d5c2a; }
+  .dots i:nth-child(2) { background: #2a8f3d; }
+  .dots i:nth-child(3) { background: var(--green); box-shadow: 0 0 10px rgba(0,255,65,.7); }
+  .topbar .path { color: var(--green-2); }
+  .topbar .spacer { flex: 1; }
+  .owner-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line-2); border-radius: 999px;
+    padding: 4px 12px 4px 8px; color: var(--text);
+    background: rgba(0,255,65,.05);
+    text-decoration: none; font-size: 12.5px;
+    transition: border-color .2s, background .2s;
+  }
+  .owner-chip:hover { border-color: var(--green); background: rgba(0,255,65,.1); }
+
+  /* ---------- hero ---------- */
+  header.hero { padding: 56px 0 34px; }
+  .kicker {
+    color: var(--dim); font-size: 12.5px; letter-spacing: .22em;
+    text-transform: uppercase; margin: 0 0 18px;
+  }
+  .kicker b { color: var(--green); font-weight: 600; }
+
+  h1.title {
+    margin: 0;
+    font-size: clamp(2.6rem, 11vw, 5.2rem);
+    line-height: .95;
+    letter-spacing: .06em;
+    color: var(--green);
+    text-shadow: 0 0 24px rgba(0,255,65,.35), 0 0 60px rgba(0,255,65,.12);
+    position: relative;
+    display: inline-block;
+  }
+  h1.title::before,
+  h1.title::after {
+    content: attr(data-text);
+    position: absolute; left: 0; top: 0;
+    width: 100%; overflow: hidden;
+    pointer-events: none;
+  }
+  h1.title::before {
+    color: #00fff0; opacity: .55;
+    clip-path: inset(0 0 62% 0);
+    animation: glitch-a 5.5s infinite steps(2, end);
+  }
+  h1.title::after {
+    color: #ff2d55; opacity: .45;
+    clip-path: inset(64% 0 0 0);
+    animation: glitch-b 4.2s infinite steps(2, end);
+  }
+  @keyframes glitch-a {
+    0%, 92%, 100% { transform: translate(0, 0); }
+    93% { transform: translate(-3px, -2px); }
+    95% { transform: translate(2px, 1px); }
+    97% { transform: translate(-1px, 2px); }
+  }
+  @keyframes glitch-b {
+    0%, 90%, 100% { transform: translate(0, 0); }
+    91% { transform: translate(3px, 2px); }
+    94% { transform: translate(-2px, -1px); }
+    96% { transform: translate(1px, -2px); }
+  }
+
+  .lead {
+    max-width: 62ch; color: #9be3aa; font-size: 15.5px; margin: 20px 0 0;
+  }
+  .lead b { color: var(--text); font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .chips li {
+    font-size: 12px; color: var(--green-2);
+    border: 1px solid var(--line-2); border-radius: 999px;
+    padding: 3px 11px; background: rgba(0,255,65,.045);
+  }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin: 28px 0 0;
+  }
+  .stats > div {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; background: rgba(2,12,4,.5);
+    transition: border-color .2s, background .2s;
+  }
+  .stats > div:hover { border-color: var(--line-2); background: rgba(4,22,10,.65); }
+  .stats b { display: block; color: var(--green); font-size: 18px; line-height: 1.2; }
+  .stats span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    border-radius: 10px; padding: 11px 18px;
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    border: 1px solid var(--line-2);
+    color: var(--text); background: rgba(0,255,65,.05);
+    transition: transform .15s, border-color .2s, background .2s, box-shadow .2s;
+  }
+  .btn:hover { border-color: var(--green); background: rgba(0,255,65,.12); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    background: var(--green); color: #001b07; border-color: var(--green);
+    box-shadow: 0 0 22px rgba(0,255,65,.35);
+  }
+  .btn.primary:hover { box-shadow: 0 0 34px rgba(0,255,65,.55); background: #2bff63; }
+  .btn svg { width: 17px; height: 17px; }
+
+  /* ---------- terminal card ---------- */
+  .term {
+    margin: 40px 0 0;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r);
+    background: var(--panel);
+    backdrop-filter: blur(2px);
+    box-shadow: 0 0 0 1px rgba(0,255,65,.04), 0 22px 60px rgba(0,0,0,.65);
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #04160a, #020c04);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .term-body { padding: 16px 16px 18px; font-size: 13.5px; }
+  .term-line {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 0; border-bottom: 1px dashed rgba(22,74,32,.55);
+  }
+  .term-line:last-child { border-bottom: 0; }
+  .term-line .prompt { color: var(--dim); user-select: none; flex: none; }
+  .term-line code {
+    flex: 1; min-width: 0; color: var(--green-2);
+    word-break: break-all; white-space: pre-wrap;
+  }
+  .term-line code .cmd { color: var(--green); }
+  .caret {
+    display: inline-block; width: 8px; height: 15px;
+    background: var(--green); vertical-align: -2px;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- copy buttons ---------- */
+  .copy {
+    flex: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1px solid var(--line-2);
+    color: var(--muted); border-radius: 8px;
+    padding: 4px 9px; font: inherit; font-size: 11.5px;
+    cursor: pointer; transition: all .18s;
+  }
+  .copy svg { width: 14px; height: 14px; }
+  .copy:hover { color: var(--green); border-color: var(--green); background: rgba(0,255,65,.08); }
+  .copy.done { color: #001b07; background: var(--green); border-color: var(--green); }
+  .copy .label { display: none; }
+  .copy.done .label { display: inline; }
+  .copy.done .icon-copy { display: none; }
+
+  /* ---------- section heading with action ---------- */
+  .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .sec-head .grow { flex: 1; }
+  .copy-all {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line-2); border-radius: 8px;
+    background: rgba(0,255,65,.05); color: var(--green-2);
+    font: inherit; font-size: 11.5px; padding: 5px 11px; cursor: pointer;
+    transition: all .18s;
+  }
+  .copy-all:hover { border-color: var(--green); background: rgba(0,255,65,.13); color: var(--green); }
+  .copy-all svg { width: 14px; height: 14px; }
+  .copy-all.done { background: var(--green); color: #001b07; border-color: var(--green); }
+
+  /* ---------- sections ---------- */
+  section { margin: 62px 0 0; }
+  h2 {
+    font-size: 13px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--green); margin: 0 0 6px; font-weight: 600;
+  }
+  h2 + .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+
+  /* link rows */
+  .rows { display: grid; gap: 10px; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 13px; background: rgba(2,12,4,.55);
+    transition: border-color .2s, background .2s;
+  }
+  .row:hover { border-color: var(--line-2); background: rgba(4,22,10,.7); }
+  .row .ic { width: 18px; height: 18px; color: var(--green); flex: none; }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .meta .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .row .meta .v { color: var(--green-2); font-size: 12.8px; word-break: break-all; }
+
+  /* architecture table */
+  table.arch { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.arch th, table.arch td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line);
+  }
+  table.arch th { color: var(--muted); font-weight: 500; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; }
+  table.arch td code { color: var(--green-2); }
+  table.arch tr:hover td { background: rgba(0,255,65,.035); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 8px; }
+
+  /* feature grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .card {
+    border: 1px solid var(--line); border-radius: var(--r);
+    padding: 18px; background: rgba(2,12,4,.55);
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .card:hover { border-color: var(--line-2); transform: translateY(-2px); background: rgba(4,22,10,.7); }
+  .card .ic { width: 26px; height: 26px; color: var(--green); margin-bottom: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; color: var(--text); }
+  .card p { margin: 0; font-size: 12.8px; color: #86c795; line-height: 1.6; }
+
+  /* team */
+  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .person {
+    border: 1px solid var(--line); border-radius: var(--r);
+    padding: 18px; background: rgba(2,12,4,.55);
+    display: flex; gap: 14px; align-items: center;
+    text-decoration: none; color: inherit;
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .person:hover { border-color: var(--green); background: rgba(0,255,65,.06); transform: translateY(-2px); }
+  .avatar {
+    width: 42px; height: 42px; flex: none; border-radius: 50%;
+    border: 1px solid var(--line-2);
+    display: grid; place-items: center;
+    color: var(--green); background: rgba(0,255,65,.06);
+  }
+  .avatar svg { width: 20px; height: 20px; }
+  .person .who .role { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  .person .who .name { font-size: 14px; color: var(--text); font-weight: 600; }
+  .person .who .handle { font-size: 12px; color: var(--muted); }
+
+  /* privacy + disclaimer */
+  .panel {
+    border: 1px solid var(--line-2); border-radius: var(--r);
+    padding: 20px 22px; background: rgba(2,12,4,.65);
+  }
+  .panel h2 { margin-bottom: 12px; }
+  .panel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .panel li { display: flex; gap: 10px; font-size: 13px; color: #94d8a4; }
+  .panel li svg { width: 16px; height: 16px; color: var(--green); flex: none; margin-top: 3px; }
+
+  .disclaimer { border-color: #4a2f0a; background: rgba(28,18,2,.55); }
+  .disclaimer h2 { color: #ffb020; }
+  .disclaimer li { color: #e8cf9a; }
+  .disclaimer li svg { color: #ffb020; }
+  .disclaimer a { color: #ffd166; }
+
+  /* footer */
+  footer {
+    margin-top: 64px; padding-top: 22px;
+    border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  footer .spacer { flex: 1; }
+  footer a { color: var(--green-2); text-decoration: none; }
+  footer a:hover { color: var(--green); text-decoration: underline; }
+
+  /* ---------- scroll progress ---------- */
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: transparent; z-index: 20; pointer-events: none;
+  }
+  .progress i {
+    display: block; height: 100%; width: 0;
+    background: linear-gradient(90deg, #00ff41, #7dffa0);
+    box-shadow: 0 0 12px rgba(0,255,65,.8);
+    transition: width .1s linear;
+  }
+
+  /* ---------- boot overlay ---------- */
+  .boot {
+    position: fixed; inset: 0; z-index: 50;
+    background: #000600;
+    display: grid; place-items: center;
+    font-size: 12.5px; color: var(--green);
+    animation: boot-failsafe .5s ease 2.8s forwards;
+  }
+  .boot.gone { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  @keyframes boot-failsafe { to { opacity: 0; visibility: hidden; } }
+  .boot-inner { width: min(360px, 84vw); }
+  .boot-line { opacity: 0; margin: 5px 0; color: var(--dim); transition: opacity .2s; }
+  .boot-line.on { opacity: 1; }
+  .boot-line b { color: var(--green); font-weight: 600; }
+  .boot-bar { height: 3px; background: #0b2410; margin-top: 16px; border-radius: 2px; overflow: hidden; }
+  .boot-bar i { display: block; height: 100%; width: 0; background: var(--green); box-shadow: 0 0 10px var(--green); transition: width .3s ease; }
+
+  /* ---------- demo output ---------- */
+  .demo-line { opacity: 0; transform: translateY(3px); transition: opacity .25s, transform .25s; }
+  .demo-line.on { opacity: 1; transform: none; }
+  .demo-line .ok { color: var(--green); }
+  .demo-line .dim { color: var(--muted); }
+
+  /* reveal animation */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 560px) {
+    .term-body { font-size: 12.5px; }
+    .row .meta .v { font-size: 11.8px; }
+    header.hero { padding-top: 36px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .sec-head { flex-direction: column; align-items: flex-start; }
+    table.arch th:nth-child(3), table.arch td:nth-child(3) { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    #matrix { display: none; }
+    .reveal { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <div class="boot-line" data-boot>[ <b>ok</b> ] mounting /data/data/com.termux</div>
+    <div class="boot-line" data-boot>[ <b>ok</b> ] reading package index</div>
+    <div class="boot-line" data-boot>[ <b>ok</b> ] zipalign v1.0.0 loaded</div>
+    <div class="boot-bar"><i id="bootbar"></i></div>
+  </div>
+</div>
+
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- icon sprite: stroke only, no background, inherits colour -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="4" width="19" height="16" rx="2.5"/>
+      <polyline points="6.5 9.5 9.8 12.5 6.5 15.5"/>
+      <line x1="12.5" y1="15.5" x2="17" y2="15.5"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="11" height="11" rx="2.2"/>
+      <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="4 12.5 9.5 18 20 6.5"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5v11"/>
+      <polyline points="7.5 10.5 12 15 16.5 10.5"/>
+      <path d="M4 16.5v1.5A2.5 2.5 0 0 0 6.5 20.5h11A2.5 2.5 0 0 0 20 18v-1.5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l7.5 3v5.6c0 4.4-3.1 7.9-7.5 9.4-4.4-1.5-7.5-5-7.5-9.4V6z"/>
+      <polyline points="8.8 12 11.2 14.4 15.4 10.2"/>
+    </symbol>
+    <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.8l8 4.2v9.9l-8 4.3-8-4.3V7z"/>
+      <polyline points="4.3 7.2 12 11.5 19.7 7.2"/>
+      <line x1="12" y1="11.5" x2="12" y2="21"/>
+    </symbol>
+    <symbol id="i-android" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 11a7 7 0 0 1 14 0z"/>
+      <line x1="8" y1="11" x2="8" y2="15"/>
+      <line x1="16" y1="11" x2="16" y2="15"/>
+      <path d="M8 15h8"/>
+      <line x1="7" y1="5.5" x2="8.6" y2="7.6"/>
+      <line x1="17" y1="5.5" x2="15.4" y2="7.6"/>
+      <circle cx="9.6" cy="9" r=".7" fill="currentColor" stroke="none"/>
+      <circle cx="14.4" cy="9" r=".7" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="5.5" r="2.5"/>
+      <circle cx="7" cy="18.5" r="2.5"/>
+      <circle cx="17" cy="8.5" r="2.5"/>
+      <line x1="7" y1="8" x2="7" y2="16"/>
+      <path d="M17 11v1.5a4 4 0 0 1-4 4H9"/>
+    </symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8.5" r="3.8"/>
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/>
+      <path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 3l18 18"/>
+      <path d="M10.6 6.3A9.9 9.9 0 0 1 12 6.2c5 0 8.5 5.8 8.5 5.8a15 15 0 0 1-2.7 3.3"/>
+      <path d="M6.2 8.1A15.4 15.4 0 0 0 3.5 12S7 17.8 12 17.8a9.6 9.6 0 0 0 3.6-.7"/>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5l9 16H3z"/>
+      <line x1="12" y1="9.5" x2="12" y2="14"/>
+      <circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+      <rect x="10" y="10" width="4" height="4" rx="1"/>
+      <path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.5 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1.4 1.4"/>
+      <path d="M13.5 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.4-1.4"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6.5h16"/>
+      <path d="M9.5 6.5V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5v2"/>
+      <path d="M6.5 6.5l.9 12.2A2 2 0 0 0 9.4 20.5h5.2a2 2 0 0 0 2-1.8l.9-12.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+  <!-- ================= top bar ================= -->
+  <div class="topbar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="path">zipalign@termux:~$</span>
+    <span class="spacer"></span>
+    <a class="owner-chip" href="https://github.com/krishn-203" target="_blank" rel="noopener noreferrer">
+      <svg class="ic" style="width:15px;height:15px"><use href="#i-user"/></svg>
+      built by Hari Jadhav
+    </a>
+  </div>
+
+  <!-- ================= hero ================= -->
+  <header class="hero">
+    <p class="kicker">termux · android · <b>apk alignment</b></p>
+    <h1 class="title" data-text="ZIPALIGN">ZIPALIGN</h1>
+    <p class="lead">
+      The Android SDK's <b>zipalign</b>, prebuilt for Termux. Four architectures,
+      one command to install, one command to remove. No Android SDK, no compiler,
+      no root.
+    </p>
+    <ul class="chips">
+      <li>v1.0.0</li>
+      <li>4 architectures</li>
+      <li>Apache-2.0</li>
+      <li>no dependencies</li>
+    </ul>
+
+    <div class="stats">
+      <div><b>4</b><span>architectures</span></div>
+      <div><b>1</b><span>package</span></div>
+      <div><b>&asymp;300 KB</b><span>per package</span></div>
+      <div><b>0</b><span>dependencies</span></div>
+    </div>
+
+    <div class="cta">
+      <a class="btn primary" href="#install">
+        <svg><use href="#i-download"/></svg> install now
+      </a>
+      <a class="btn" href="https://github.com/krishn-203" target="_blank" rel="noopener noreferrer">
+        <svg><use href="#i-branch"/></svg> source on GitHub
+      </a>
+    </div>
+
+    <!-- terminal -->
+    <div class="term" id="install">
+      <div class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>~/termux — install</span>
+      </div>
+      <div class="term-body" id="typer">
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code data-type="curl -fsSL https://krishn-203.github.io/zipalign/install.sh | bash"></code>
+          <button class="copy" data-copy="curl -fsSL https://krishn-203.github.io/zipalign/install.sh | bash" aria-label="Copy install command">
+            <svg class="icon-copy"><use href="#i-copy"/></svg>
+            <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+            <span class="label">copied</span>
+          </button>
+        </div>
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code data-type="pkg install zipalign"></code>
+          <button class="copy" data-copy="pkg install zipalign" aria-label="Copy install package command">
+            <svg class="icon-copy"><use href="#i-copy"/></svg>
+            <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+            <span class="label">copied</span>
+          </button>
+        </div>
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code data-type="zipalign -c -v 4 your-app.apk"></code>
+          <button class="copy" data-copy="zipalign -c -v 4 your-app.apk" aria-label="Copy verify command">
+            <svg class="icon-copy"><use href="#i-copy"/></svg>
+            <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+            <span class="label">copied</span>
+          </button>
+        </div>
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code><span class="caret"></span></code>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= copy links ================= -->
+  <section class="reveal">
+    <div class="sec-head">
+      <div class="grow">
+        <h2>copy anything</h2>
+        <p class="sub">Tap a button — the text goes straight to your clipboard.</p>
+      </div>
+      <button class="copy-all" data-copy="curl -fsSL https://krishn-203.github.io/zipalign/install.sh | bash&#10;pkg install zipalign" aria-label="Copy install commands">
+        <svg><use href="#i-copy"/></svg> copy install
+      </button>
+    </div>
+    <div class="rows">
+
+      <div class="row">
+        <svg class="ic"><use href="#i-link"/></svg>
+        <div class="meta">
+          <div class="k">repository url</div>
+          <div class="v">https://krishn-203.github.io/zipalign/zipalign</div>
+        </div>
+        <button class="copy" data-copy="https://krishn-203.github.io/zipalign/zipalign" aria-label="Copy repository URL">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+
+      <div class="row">
+        <svg class="ic"><use href="#i-terminal"/></svg>
+        <div class="meta">
+          <div class="k">install script</div>
+          <div class="v">https://krishn-203.github.io/zipalign/install.sh</div>
+        </div>
+        <button class="copy" data-copy="https://krishn-203.github.io/zipalign/install.sh" aria-label="Copy install script URL">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+
+      <div class="row">
+        <svg class="ic"><use href="#i-trash"/></svg>
+        <div class="meta">
+          <div class="k">remove script</div>
+          <div class="v">https://krishn-203.github.io/zipalign/remove.sh</div>
+        </div>
+        <button class="copy" data-copy="https://krishn-203.github.io/zipalign/remove.sh" aria-label="Copy remove script URL">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+
+      <div class="row">
+        <svg class="ic"><use href="#i-branch"/></svg>
+        <div class="meta">
+          <div class="k">github</div>
+          <div class="v">github.com/krishn-203</div>
+        </div>
+        <button class="copy" data-copy="https://github.com/krishn-203" aria-label="Copy GitHub URL">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= usage ================= -->
+  <section class="reveal">
+    <h2>usage</h2>
+    <p class="sub">Run zipalign before apksigner — signing after alignment keeps the signature valid.</p>
+    <div class="rows">
+      <div class="row">
+        <svg class="ic"><use href="#i-zap"/></svg>
+        <div class="meta">
+          <div class="k">align an apk</div>
+          <div class="v">zipalign -f -v 4 app-unsigned.apk app-aligned.apk</div>
+        </div>
+        <button class="copy" data-copy="zipalign -f -v 4 app-unsigned.apk app-aligned.apk" aria-label="Copy align command">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+      <div class="row">
+        <svg class="ic"><use href="#i-shield"/></svg>
+        <div class="meta">
+          <div class="k">check alignment</div>
+          <div class="v">zipalign -c -v 4 app-release.apk</div>
+        </div>
+        <button class="copy" data-copy="zipalign -c -v 4 app-release.apk" aria-label="Copy check command">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+      <div class="row">
+        <svg class="ic"><use href="#i-package"/></svg>
+        <div class="meta">
+          <div class="k">page-align shared libs</div>
+          <div class="v">zipalign -f -p -v 4 in.apk out.apk</div>
+        </div>
+        <button class="copy" data-copy="zipalign -f -p -v 4 in.apk out.apk" aria-label="Copy page-align command">
+          <svg class="icon-copy"><use href="#i-copy"/></svg>
+          <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+          <span class="label">copied</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= demo ================= -->
+  <section class="reveal">
+    <h2>see it run</h2>
+    <p class="sub">A real check on an APK — every entry reports its byte offset.</p>
+    <div class="term">
+      <div class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>~/termux — zipalign -c -v 4 app.apk</span>
+      </div>
+      <div class="term-body" id="demo">
+        <div class="term-line"><span class="prompt">$</span><code>zipalign -c -v 4 app-release.apk</code></div>
+        <div class="demo-line"><span class="dim">Verifying alignment of app-release.apk (4)...</span></div>
+        <div class="demo-line">      <span class="ok">49</span> AndroidManifest.xml (OK - compressed)</div>
+        <div class="demo-line">    <span class="ok">1024</span> classes.dex (OK - compressed)</div>
+        <div class="demo-line">    <span class="ok">8192</span> lib/arm64-v8a/libapp.so (OK)</div>
+        <div class="demo-line">   <span class="ok">12288</span> res/layout/activity_main.xml (OK - compressed)</div>
+        <div class="demo-line"><span class="ok">Verification successful</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= architectures ================= -->
+  <section class="reveal">
+    <h2>architectures</h2>
+    <p class="sub">The installer reads <code>dpkg --print-architecture</code> and picks the right package.</p>
+    <table class="arch">
+      <thead>
+        <tr><th>termux / dpkg</th><th>android abi</th><th>status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>aarch64</code></td><td>arm64-v8a</td><td><span class="dot"></span>supported</td></tr>
+        <tr><td><code>arm</code></td><td>armeabi-v7a</td><td><span class="dot"></span>supported</td></tr>
+        <tr><td><code>i686</code></td><td>x86</td><td><span class="dot"></span>supported</td></tr>
+        <tr><td><code>x86_64</code></td><td>x86_64</td><td><span class="dot"></span>supported</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= what's inside ================= -->
+  <section class="reveal">
+    <h2>what's inside</h2>
+    <p class="sub">Small, boring and predictable — the way a build tool should be.</p>
+    <div class="grid">
+      <div class="card">
+        <svg class="ic"><use href="#i-shield"/></svg>
+        <h3>static binary</h3>
+        <p>No runtime libraries to break. The shipped build has no dynamic dependencies at all.</p>
+      </div>
+      <div class="card">
+        <svg class="ic"><use href="#i-check"/></svg>
+        <h3>checksummed</h3>
+        <p>Every package is listed with its SHA-256 in the index, so apt verifies what it downloads.</p>
+      </div>
+      <div class="card">
+        <svg class="ic"><use href="#i-cpu"/></svg>
+        <h3>no sdk needed</h3>
+        <p>Built from AOSP source for Android. No Android SDK, no build-tools, no Java.</p>
+      </div>
+      <div class="card">
+        <svg class="ic"><use href="#i-android"/></svg>
+        <h3>plays nice</h3>
+        <p>Never fights Termux's own <code>aapt</code> package over <code>/usr/bin/zipalign</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= team ================= -->
+  <section class="reveal">
+    <h2>credits</h2>
+    <p class="sub">Made by Hari Jadhav. Say hi if it saved you a build.</p>
+    <div class="team">
+
+      <div class="person">
+        <div class="avatar"><svg><use href="#i-user"/></svg></div>
+        <div class="who">
+          <div class="role">owner · maintainer</div>
+          <div class="name">Hari Jadhav</div>
+          <div class="handle">@krishn-203</div>
+        </div>
+      </div>
+
+      <a class="person" href="https://instagram.com/_.krishn._09" target="_blank" rel="noopener noreferrer">
+        <div class="avatar"><svg><use href="#i-instagram"/></svg></div>
+        <div class="who">
+          <div class="role">instagram</div>
+          <div class="name">@_.krishn._09</div>
+          <div class="handle">open profile →</div>
+        </div>
+      </a>
+
+      <div class="person">
+        <div class="avatar"><svg><use href="#i-zap"/></svg></div>
+        <div class="who">
+          <div class="role">special thanks</div>
+          <div class="name">@krishn-145</div>
+          <div class="handle">&amp; @kalidrod</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= privacy ================= -->
+  <section class="reveal">
+    <div class="panel">
+      <h2>privacy</h2>
+      <ul>
+        <li><svg><use href="#i-eye-off"/></svg><span>No analytics, no trackers, no cookies, no fingerprinting. This page loads nothing from any third-party server — no fonts, no CDNs, no scripts.</span></li>
+        <li><svg><use href="#i-lock"/></svg><span>No email address, phone number or personal contact details are published here or inside the package.</span></li>
+        <li><svg><use href="#i-shield"/></svg><span>The install script talks only to this repository. It does not collect, send or phone home with any data.</span></li>
+        <li><svg><use href="#i-package"/></svg><span>The package itself is a single executable. It reads the APK you give it and writes the output file you name. Nothing else.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= disclaimer ================= -->
+  <section class="reveal">
+    <div class="panel disclaimer">
+      <h2>disclaimer</h2>
+      <ul>
+        <li><svg><use href="#i-alert"/></svg><span>This is an <b>unofficial</b>, community-built repository. It is not affiliated with, endorsed by or supported by Google, the Android Open Source Project or the Termux project.</span></li>
+        <li><svg><use href="#i-alert"/></svg><span><code>zipalign</code> is part of the Android SDK and is distributed under the Apache License 2.0. Names and trademarks belong to their respective owners.</span></li>
+        <li><svg><use href="#i-alert"/></svg><span>Provided <b>as is</b>, without warranty of any kind. You install and run it at your own risk. Keep a backup of any APK you modify.</span></li>
+        <li><svg><use href="#i-alert"/></svg><span>This project contains no malware, no spyware and no tracking code. The full source of every script and the package build is public on GitHub — read it before you run it.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= remove ================= -->
+  <section class="reveal">
+    <h2>remove</h2>
+    <p class="sub">Clean removal, no leftovers.</p>
+    <div class="term">
+      <div class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>~/termux — uninstall</span>
+      </div>
+      <div class="term-body">
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code>apt remove zipalign</code>
+          <button class="copy" data-copy="apt remove zipalign" aria-label="Copy remove package command">
+            <svg class="icon-copy"><use href="#i-copy"/></svg>
+            <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+            <span class="label">copied</span>
+          </button>
+        </div>
+        <div class="term-line">
+          <span class="prompt">$</span>
+          <code>curl -fsSL https://krishn-203.github.io/zipalign/remove.sh | bash</code>
+          <button class="copy" data-copy="curl -fsSL https://krishn-203.github.io/zipalign/remove.sh | bash" aria-label="Copy remove repository command">
+            <svg class="icon-copy"><use href="#i-copy"/></svg>
+            <svg class="icon-done" style="display:none"><use href="#i-check"/></svg>
+            <span class="label">copied</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© <span id="year">2026</span> Hari Jadhav · zipalign v1.0.0 · Apache-2.0</span>
+    <span class="spacer"></span>
+    <a href="https://github.com/krishn-203" target="_blank" rel="noopener noreferrer">github</a>
+    <a href="https://instagram.com/_.krishn._09" target="_blank" rel="noopener noreferrer">instagram</a>
+    <a href="https://krishn-203.github.io/zipalign/install.sh">install.sh</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- matrix rain ---------- */
+  var canvas = document.getElementById("matrix");
+  if (canvas && !reduce) {
+    var ctx = canvas.getContext("2d");
+    var glyphs = "01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﬀ∆+<>{}[]/#$%&*".split("");
+    var fontSize = 16;
+    var cols = 0;
+    var drops = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.ceil(canvas.width / fontSize);
+      drops = new Array(cols).fill(0).map(function () {
+        return Math.random() * -50;
+      });
+    }
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    var last = 0;
+    function draw(now) {
+      requestAnimationFrame(draw);
+      if (now - last < 66) return;         /* ~15fps, cheap on phones */
+      last = now;
+
+      ctx.fillStyle = "rgba(0, 6, 0, 0.12)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = fontSize + "px ui-monospace, monospace";
+
+      for (var i = 0; i < cols; i++) {
+        var ch = glyphs[(Math.random() * glyphs.length) | 0];
+        var x = i * fontSize;
+        var y = drops[i] * fontSize;
+        ctx.fillStyle = Math.random() > 0.96 ? "#d9ffe2" : "#00ff41";
+        ctx.fillText(ch, x, y);
+        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 0.75;
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- copy buttons ---------- */
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function flash(btn) {
+    btn.classList.add("done");
+    var done = btn.querySelector(".icon-done");
+    if (done) done.style.display = "";
+    var icon = btn.querySelector(".icon-copy");
+    if (icon) icon.style.display = "none";
+    setTimeout(function () {
+      btn.classList.remove("done");
+      if (done) done.style.display = "none";
+      if (icon) icon.style.display = "";
+    }, 1400);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".copy, .copy-all");
+    if (!btn) return;
+    var text = btn.getAttribute("data-copy") || "";
+    if (!text) return;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { flash(btn); },
+                                                function () { if (fallbackCopy(text)) flash(btn); });
+    } else if (fallbackCopy(text)) {
+      flash(btn);
+    }
+  });
+
+  /* ---------- typing effect ---------- */
+  var typer = document.getElementById("typer");
+  if (typer) {
+    var targets = typer.querySelectorAll("code[data-type]");
+    if (reduce) {
+      targets.forEach(function (el) { el.textContent = el.getAttribute("data-type"); });
+    } else {
+      var queue = Array.prototype.slice.call(targets);
+      var typeNext = function () {
+        var el = queue.shift();
+        if (!el) return;
+        var full = el.getAttribute("data-type");
+        var i = 0;
+        el.textContent = "";
+        (function step() {
+          el.textContent = full.slice(0, ++i);
+          if (i < full.length) {
+            setTimeout(step, 14 + Math.random() * 22);
+          } else {
+            setTimeout(typeNext, 260);
+          }
+        })();
+      };
+      setTimeout(typeNext, 350);
+    }
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---------- boot sequence ---------- */
+  var boot = document.getElementById("boot");
+  if (boot) {
+    var lines = boot.querySelectorAll("[data-boot]");
+    var bar = document.getElementById("bootbar");
+    if (reduce) {
+      boot.classList.add("gone");
+    } else {
+      lines.forEach(function (l, i) {
+        setTimeout(function () {
+          l.classList.add("on");
+          if (bar) bar.style.width = Math.round(((i + 1) / lines.length) * 100) + "%";
+        }, 150 + i * 260);
+      });
+      setTimeout(function () { boot.classList.add("gone"); }, 1150);
+      setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 1900);
+    }
+  }
+
+  /* ---------- scroll progress ---------- */
+  var barEl = document.getElementById("bar");
+  if (barEl) {
+    var onScroll = function () {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      barEl.style.width = pct.toFixed(2) + "%";
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- demo lines ---------- */
+  var demo = document.getElementById("demo");
+  if (demo) {
+    var dl = demo.querySelectorAll(".demo-line");
+    var showDemo = function () {
+      dl.forEach(function (el, i) {
+        setTimeout(function () { el.classList.add("on"); }, reduce ? 0 : 220 + i * 190);
+      });
+    };
+    if ("IntersectionObserver" in window && !reduce) {
+      var dio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { showDemo(); dio.disconnect(); }
+        });
+      }, { threshold: 0.35 });
+      dio.observe(demo);
+    } else {
+      showDemo();
+    }
+  }
+
+  /* ---------- year ---------- */
+  var y = document.getElementById("year");
+  if (y) y.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
