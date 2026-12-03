@@ -46,7 +46,7 @@ for arch in $ARCHES; do
     gzip -t "$dir/Packages.gz" || fail "Packages.gz for $arch is not valid gzip"
 
     name="${PKG_NAME}_${PKG_VERSION}_${arch}.deb"
-    grep -qx "Filename: $REPO_COMPONENT/binary-$arch/$name" "$dir/Packages" \
+    grep -qx "Filename: dists/$REPO_SUITE/$REPO_COMPONENT/binary-$arch/$name" "$dir/Packages" \
         || fail "$arch: Packages has no Filename entry for $name"
 
     want="$(sha256sum "$dir/$name" | cut -d' ' -f1)"
