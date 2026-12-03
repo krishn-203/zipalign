@@ -1,0 +1,17 @@
+Package: @PKG_NAME@
+Version: @PKG_VERSION@
+Architecture: @ARCH@
+Maintainer: @PKG_MAINTAINER@
+Installed-Size: @INSTALLED_SIZE@
+Section: utils
+Priority: optional
+Homepage: @PKG_HOMEPAGE@
+@DEPENDS_LINE@
+Description: Zip alignment tool for Android APK files
+ zipalign rewrites an APK so that every uncompressed entry starts at a
+ byte offset that is a multiple of the requested alignment. Android can
+ then mmap(2) those entries instead of copying them into memory, which
+ lowers the memory an app uses at runtime.
+ .
+ It is the tool the Android SDK ships with build-tools, built for
+ Android/Termux so it runs without the Android SDK or a compiler.
