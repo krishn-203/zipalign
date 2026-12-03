@@ -1,0 +1,2 @@
+# zipalign
+Termux package zipalign
