@@ -1,0 +1,37 @@
+zipalign for Termux
+===================
+
+Maintained by Hari Jadhav (github.com/krishn-203).
+
+zipalign source
+---------------
+The zipalign source in build/src (fetched by build/fetch-sources.sh) is the
+Android Open Source Project code at build/tools/zipalign, together with
+libziparchive and zopfli, licensed under the Apache License, Version 2.0:
+
+    Copyright (C) 2008 The Android Open Source Project
+    Licensed under the Apache License, Version 2.0
+    http://www.apache.org/licenses/LICENSE-2.0
+
+build/compat/ contains small compatibility headers written for this project so
+that the unmodified AOSP sources compile against the Android NDK. They are
+original work, also Apache-2.0.
+
+Shipped binaries
+----------------
+The binaries in binaries/ are taken from the rendiix/termux-zipalign project
+(https://github.com/rendiix/termux-zipalign), Apache-2.0, which publishes these
+tools compiled for Android/Termux. Their SHA-256 checksums are recorded in
+binaries/SHA256SUMS and repeated in the repository Packages index.
+
+Binaries produced by build/build-zipalign.sh are built from the AOSP sources
+above and are original builds of this project.
+
+Packaging and tooling
+---------------------
+The packaging scripts, repository generator, install/remove scripts and
+documentation in this project are original work, released under the Apache
+License, Version 2.0 (see LICENSE).
+
+This is an unofficial redistribution. It is not affiliated with, endorsed by or
+supported by Google, the Android Open Source Project or the Termux project.
