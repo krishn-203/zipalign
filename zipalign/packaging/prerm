@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs before the package files are removed.
+# Removes the PATH symlink, but only if it is ours.
+set -e
+
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+BIN="$PREFIX/bin/zipalign"
+OURS="$PREFIX/opt/zipalign/bin/zipalign"
+
+if [ -L "$BIN" ] && [ "$(readlink "$BIN")" = "$OURS" ]; then
+    rm -f "$BIN"
+fi
+
+exit 0
