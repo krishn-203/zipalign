@@ -1,4 +1,7 @@
 # zipalign for Termux
+<img width="1536" height="1024" alt="27249" src="https://github.com/user-attachments/assets/12e3f793-f8e5-4310-951b-343094a1af27" />
+
+>- Instagram Name _.krishn._09 Follow Plz 💔 
 
 A small APT repository that gives Termux on Android a prebuilt `zipalign` — the
 APK alignment tool from the Android SDK — for **arm64-v8a**, **armeabi-v7a**,
