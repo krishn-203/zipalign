@@ -48,6 +48,10 @@ banner() {
         "  ██    █   ████  █████ █       █   █  ██ █ █ █"
         " ██     █   █     █   █ █       █   █   █ █  ██"
         "█████ █████ █     █   █ █████ █████  ███  █   █"
+
+    INSTAGRAM: _.krishn._09 ❇️
+    TELEGRAM: nullkrishn ✅
+    WEBSITE: https://xstool.vercel.app
     )
 
     printf '\n'
