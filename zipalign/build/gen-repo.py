@@ -159,7 +159,10 @@ def main():
         paragraphs = []
         for deb in by_arch[arch]:
             shutil.copy2(deb, bin_dir / deb.name)
-            rel = "/".join([args.component, "binary-" + arch, deb.name])
+            # apt resolves Filename against the repository root, so it must
+            # include dists/<suite>/ - not just <component>/binary-<arch>/.
+            rel = "/".join(["dists", args.suite, args.component,
+                            "binary-" + arch, deb.name])
             paragraphs.append(packages_entry(deb, rel))
         packages = bin_dir / "Packages"
         packages.write_text("\n".join(paragraphs))
@@ -200,6 +203,7 @@ def main():
         "__COMPONENT__": args.component,
         "__ARCH_LIST__": " ".join([a for a in ARCHES if a in by_arch]),
         "__RELEASE_SHA256__": release_sha,
+        "__VERSION__": field(read_control(debs[0]), "Version"),
         "__APT_OPTIONS__": "" if signed else "[trusted=yes]",
         "__KEYRING_SETUP__": (
             'KEYRING="$PREFIX/etc/apt/trusted.gpg.d/zipalign.gpg"\n'
@@ -215,7 +219,6 @@ def main():
 
     (site_dir / "index.html").write_text(render(tpl_dir / "index.html.in", {
         **values,
-        "__VERSION__": field(read_control(debs[0]), "Version"),
         "__OWNER__": args.owner,
         "__GITHUB__": args.github,
         "__INSTAGRAM__": args.instagram,
