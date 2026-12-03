@@ -1,0 +1,22 @@
+Package: zipalign
+Version: 1.0.0
+Architecture: aarch64
+Maintainer: Hari Jadhav <krishn-203@users.noreply.github.com>
+Installed-Size: 874
+Section: utils
+Priority: optional
+Homepage: https://github.com/krishn-203/zipalign
+Description: Zip alignment tool for Android APK files
+ zipalign rewrites an APK so that every uncompressed entry starts at a
+ byte offset that is a multiple of the requested alignment. Android can
+ then mmap(2) those entries instead of copying them into memory, which
+ lowers the memory an app uses at runtime.
+ .
+ It is the tool the Android SDK ships with build-tools, built for
+ Android/Termux so it runs without the Android SDK or a compiler.
+Filename: zipalign/binary-aarch64/zipalign_1.0.0_aarch64.deb
+Size: 279696
+MD5sum: a6d662139aa882153de1fff706f6b8ce
+SHA1: 0715ceb80d3183fb56043c96f20bfa1d98cd1413
+SHA256: ee84fbac0bae5e1f709887fe0100f639c496209447e6415569b92ff99112e0aa
+SHA512: 2739042bc1d9d723a4b81dcaf9db4cf328f46fd6514547f828bc4b121458c468b58397ff87aecf0a62b0af216d5fdfb1c378d6b6fa8d0191bb9723b43a5815ed
