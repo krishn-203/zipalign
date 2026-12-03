@@ -14,9 +14,9 @@ Description: Zip alignment tool for Android APK files
  .
  It is the tool the Android SDK ships with build-tools, built for
  Android/Termux so it runs without the Android SDK or a compiler.
-Filename: zipalign/binary-x86_64/zipalign_1.0.0_x86_64.deb
-Size: 333144
-MD5sum: 675de35523fa9c5e8cb969d02ed94189
-SHA1: 935ecf51f916fa3b05ccd85e777c422bc6fae39b
-SHA256: f189ad64402036c6e2932d92a71863622cff072792bb1e520de97d04080465a0
-SHA512: 3fc2c22ff8a94e478f1d2706adbe87abe010c54b74c98e528e13ae9c2812b601891cfede7528e4e72d98e9b5ba64ffdf52327fdd069bac1d77b9ba67c02d1193
+Filename: dists/termux/zipalign/binary-x86_64/zipalign_1.0.0_x86_64.deb
+Size: 333148
+MD5sum: 5984f299ef87158dc75af493d262c758
+SHA1: a649603b13e7d163baf47a4f81379ddce181fc76
+SHA256: 35e19bfc68e54922c3c446af1a58b82aec7bca5b7d4e97465dc59eb15b48347f
+SHA512: 1c776e0872e1e597a1358ca7ddd8ca1cb97f6e666f9b517badc774c138d442335383c5797718d5bf99de4e42806aa416076b21496aabda203467ec7a499fc158
