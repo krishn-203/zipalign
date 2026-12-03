@@ -1,0 +1,11 @@
+**/build/debs/
+**/build/.stage/
+**/build/bin/
+**/build/src/
+*.deb
+
+# never commit key material
+*private*.asc
+*secret*.asc
+*secret*.gpg
+*.key
