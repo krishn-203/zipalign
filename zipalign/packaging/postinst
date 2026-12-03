@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs after the package files are unpacked.
+# Puts "zipalign" on PATH, but never steals the name from another package
+# (Termux's own "aapt" package also ships a /usr/bin/zipalign).
+set -e
+
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+BIN="$PREFIX/bin/zipalign"
+OURS="$PREFIX/opt/zipalign/bin/zipalign"
+
+if [ ! -d "$PREFIX/bin" ]; then
+    echo "warning: $PREFIX/bin does not exist; run the tool as $OURS"
+elif [ -e "$BIN" ] || [ -L "$BIN" ]; then
+    echo "zipalign installed at $OURS"
+    echo "$BIN already exists (provided by another package) - left untouched."
+else
+    ln -s "$OURS" "$BIN" || true
+    echo "zipalign installed. Try: zipalign -c -v 4 your-app.apk"
+fi
+
+exit 0
